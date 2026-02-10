@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crypto Exchange Competitive Analysis Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Design System Variables */
+        :root {
+            --color-white: rgba(255, 255, 255, 1);
+            --color-black: rgba(0, 0, 0, 1);
+            --color-cream-50: rgba(252, 252, 249, 1);
+            --color-cream-100: rgba(255, 255, 253, 1);
+            --color-gray-200: rgba(245, 245, 245, 1);
+            --color-gray-300: rgba(167, 169, 169, 1);
+            --color-gray-400: rgba(119, 124, 124, 1);
+            --color-slate-500: rgba(98, 108, 113, 1);
+            --color-brown-600: rgba(94, 82, 64, 1);
+            --color-charcoal-700: rgba(31, 33, 33, 1);
+            --color-charcoal-800: rgba(38, 40, 40, 1);
+            --color-slate-900: rgba(19, 52, 59, 1);
+            --color-teal-300: rgba(50, 184, 198, 1);
+            --color-teal-400: rgba(45, 166, 178, 1);
+            --color-teal-500: rgba(33, 128, 141, 1);
+            --color-teal-600: rgba(29, 116, 128, 1);
+            --color-brown-600-rgb: 94, 82, 64;
+            --color-teal-500-rgb: 33, 128, 141;
+            --color-slate-900-rgb: 19, 52, 59;
+            --color-background: var(--color-cream-50);
+            --color-surface: var(--color-cream-100);
+            --color-text: var(--color-slate-900);
+            --color-text-secondary: var(--color-slate-500);
+            --color-primary: var(--color-teal-500);
+            --color-border: rgba(var(--color-brown-600-rgb), 0.2);
+            --color-card-border: rgba(var(--color-brown-600-rgb), 0.12);
+            --font-family-base: "FKGroteskNeue", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --font-size-sm: 12px;
+            --font-size-base: 14px;
+            --font-size-lg: 16px;
+            --font-size-xl: 18px;
+            --font-size-2xl: 20px;
+            --font-size-3xl: 24px;
+            --font-size-4xl: 30px;
+            --space-8: 8px;
+            --space-12: 12px;
+            --space-16: 16px;
+            --space-20: 20px;
+            --space-24: 24px;
+            --space-32: 32px;
+            --radius-base: 8px;
+            --radius-lg: 12px;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.04), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+            --color-coindcx: #FF6B35;
+            --color-binance: #F3BA2F;
+            --color-bybit: #F7931A;
+            --color-coinswitch: #7B3FF2;
+            --color-delta: #6366F1;
+            --color-bg-1: rgba(59, 130, 246, 0.08);
+            --color-bg-2: rgba(245, 158, 11, 0.08);
+            --color-bg-3: rgba(34, 197, 94, 0.08);
+            --color-bg-4: rgba(239, 68, 68, 0.08);
+            --color-bg-5: rgba(147, 51, 234, 0.08);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --color-gray-400-rgb: 119, 124, 124;
+                --color-gray-200-rgb: 245, 245, 245;
+                --color-background: var(--color-charcoal-700);
+                --color-surface: var(--color-charcoal-800);
+                --color-text: var(--color-gray-200);
+                --color-text-secondary: rgba(var(--color-gray-300), 0.7);
+                --color-primary: var(--color-teal-300);
+                --color-border: rgba(var(--color-gray-400-rgb), 0.3);
+                --color-card-border: rgba(var(--color-gray-400-rgb), 0.2);
+                --color-bg-1: rgba(29, 78, 216, 0.15);
+                --color-bg-2: rgba(180, 83, 9, 0.15);
+                --color-bg-3: rgba(21, 128, 61, 0.15);
+                --color-bg-4: rgba(185, 28, 28, 0.15);
+                --color-bg-5: rgba(107, 33, 168, 0.15);
+            }
+        }
+
+        [data-theme="dark"] {
+            --color-gray-400-rgb: 119, 124, 124;
+            --color-gray-200-rgb: 245, 245, 245;
+            --color-background: var(--color-charcoal-700);
+            --color-surface: var(--color-charcoal-800);
+            --color-text: var(--color-gray-200);
+            --color-text-secondary: rgba(var(--color-gray-300), 0.7);
+            --color-primary: var(--color-teal-300);
+            --color-border: rgba(var(--color-gray-400-rgb), 0.3);
+            --color-card-border: rgba(var(--color-gray-400-rgb), 0.2);
+            --color-bg-1: rgba(29, 78, 216, 0.15);
+            --color-bg-2: rgba(180, 83, 9, 0.15);
+            --color-bg-3: rgba(21, 128, 61, 0.15);
+            --color-bg-4: rgba(185, 28, 28, 0.15);
+            --color-bg-5: rgba(107, 33, 168, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-family-base);
+            background-color: var(--color-background);
+            color: var(--color-text);
+            line-height: 1.5;
+        }
+
+        .dashboard {
+            min-height: 100vh;
+        }
+
+        .header {
+            background-color: var(--color-surface);
+            border-bottom: 1px solid var(--color-card-border);
+            padding: var(--space-20) var(--space-32);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: var(--space-12);
+        }
+
+        .header-title h1 {
+            font-size: var(--font-size-2xl);
+            font-weight: 600;
+        }
+
+        .theme-toggle {
+            background: var(--color-bg-1);
+            border: 1px solid var(--color-border);
+            padding: var(--space-8) var(--space-16);
+            border-radius: var(--radius-base);
+            cursor: pointer;
+            font-size: var(--font-size-base);
+            color: var(--color-text);
+            transition: all 0.2s;
+        }
+
+        .theme-toggle:hover {
+            background: var(--color-bg-2);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: var(--space-32);
+        }
+
+        .tabs {
+            display: flex;
+            gap: var(--space-8);
+            margin-bottom: var(--space-32);
+            border-bottom: 1px solid var(--color-card-border);
+            overflow-x: auto;
+        }
+
+        .tab {
+            padding: var(--space-12) var(--space-24);
+            background: none;
+            border: none;
+            border-bottom: 2px solid transparent;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            font-size: var(--font-size-base);
+            font-weight: 500;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .tab:hover {
+            color: var(--color-text);
+        }
+
+        .tab.active {
+            color: var(--color-primary);
+            border-bottom-color: var(--color-primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--space-16);
+            margin-bottom: var(--space-32);
+        }
+
+        .metric-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-card-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-20);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .metric-label {
+            font-size: var(--font-size-sm);
+            color: var(--color-text-secondary);
+            margin-bottom: var(--space-8);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .metric-value {
+            font-size: var(--font-size-3xl);
+            font-weight: 600;
+            color: var(--color-text);
+        }
+
+        .metric-detail {
+            font-size: var(--font-size-sm);
+            color: var(--color-text-secondary);
+            margin-top: var(--space-8);
+        }
+
+        .chart-container {
+            background: var(--color-surface);
+            border: 1px solid var(--color-card-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-24);
+            margin-bottom: var(--space-24);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-20);
+        }
+
+        .chart-title {
+            font-size: var(--font-size-xl);
+            font-weight: 600;
+        }
+
+        .chart-controls {
+            display: flex;
+            gap: var(--space-8);
+        }
+
+        .chart-btn {
+            padding: var(--space-8) var(--space-16);
+            background: var(--color-bg-1);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-base);
+            color: var(--color-text);
+            cursor: pointer;
+            font-size: var(--font-size-sm);
+            transition: all 0.2s;
+        }
+
+        .chart-btn:hover {
+            background: var(--color-bg-2);
+        }
+
+        .chart-btn.active {
+            background: var(--color-primary);
+            color: white;
+            border-color: var(--color-primary);
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            height: 400px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: var(--space-24);
+        }
+
+        .interfaces-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--space-16);
+        }
+
+        .exchange-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-card-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-20);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .exchange-header {
+            display: flex;
+            align-items: center;
+            gap: var(--space-12);
+            margin-bottom: var(--space-16);
+        }
+
+        .exchange-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--font-size-xl);
+            font-weight: 600;
+            color: white;
+        }
+
+        .exchange-name {
+            font-size: var(--font-size-lg);
+            font-weight: 600;
+        }
+
+        .interface-list {
+            list-style: none;
+        }
+
+        .interface-item {
+            padding: var(--space-8) 0;
+            border-bottom: 1px solid var(--color-card-border);
+            font-size: var(--font-size-sm);
+        }
+
+        .interface-item:last-child {
+            border-bottom: none;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: var(--space-12);
+            text-align: left;
+            border-bottom: 1px solid var(--color-card-border);
+        }
+
+        .comparison-table th {
+            background: var(--color-bg-1);
+            font-weight: 600;
+            font-size: var(--font-size-sm);
+            text-transform: uppercase;
+        }
+
+        .comparison-table td {
+            font-size: var(--font-size-base);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: var(--space-4) var(--space-8);
+            border-radius: var(--radius-base);
+            font-size: var(--font-size-sm);
+            font-weight: 500;
+        }
+
+        .badge-success {
+            background: var(--color-bg-3);
+            color: var(--color-primary);
+        }
+
+        .badge-warning {
+            background: var(--color-bg-2);
+            color: var(--color-text);
+        }
+
+        .badge-info {
+            background: var(--color-bg-1);
+            color: var(--color-text);
+        }
+
+        .recommendations {
+            background: var(--color-bg-5);
+            border: 1px solid var(--color-card-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-24);
+            margin-top: var(--space-32);
+        }
+
+        .recommendations h2 {
+            font-size: var(--font-size-2xl);
+            margin-bottom: var(--space-20);
+        }
+
+        .recommendation-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--space-16);
+        }
+
+        .recommendation-item {
+            background: var(--color-surface);
+            padding: var(--space-16);
+            border-radius: var(--radius-base);
+            border: 1px solid var(--color-card-border);
+        }
+
+        .recommendation-title {
+            font-weight: 600;
+            margin-bottom: var(--space-8);
+            color: var(--color-primary);
+        }
+
+        .comparison-selector {
+            background: var(--color-surface);
+            border: 1px solid var(--color-card-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-24);
+            margin-bottom: var(--space-24);
+        }
+
+        .checkbox-group {
+            display: flex;
+            gap: var(--space-16);
+            flex-wrap: wrap;
+            margin-top: var(--space-16);
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: var(--space-8);
+            cursor: pointer;
+        }
+
+        .checkbox-label input {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .user-journey {
+            background: var(--color-surface);
+            border: 1px solid var(--color-card-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-20);
+        }
+
+        .journey-steps {
+            display: flex;
+            align-items: center;
+            gap: var(--space-12);
+            margin-top: var(--space-16);
+            overflow-x: auto;
+        }
+
+        .journey-step {
+            background: var(--color-bg-1);
+            padding: var(--space-12) var(--space-16);
+            border-radius: var(--radius-base);
+            white-space: nowrap;
+            font-size: var(--font-size-sm);
+            position: relative;
+        }
+
+        .journey-step:not(:last-child)::after {
+            content: '→';
+            position: absolute;
+            right: -20px;
+            color: var(--color-text-secondary);
+        }
+
+        .highlight-box {
+            background: var(--color-bg-4);
+            padding: var(--space-16);
+            border-radius: var(--radius-base);
+            border-left: 4px solid var(--color-primary);
+            margin-top: var(--space-16);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: var(--space-16);
+            }
+
+            .header {
+                padding: var(--space-16);
+            }
+
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+
+            .interfaces-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <header class="header">
+            <div class="header-title">
+                <h1>📊 Crypto Exchange Analysis</h1>
+            </div>
+            <button class="theme-toggle" onclick="toggleTheme()">🌓 Toggle Theme</button>
+        </header>
+
+        <div class="container">
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('overview')">Overview</button>
+                <button class="tab" onclick="switchTab('fees')">Fee Structure</button>
+                <button class="tab" onclick="switchTab('pairs')">Trading Pairs</button>
+                <button class="tab" onclick="switchTab('interfaces')">Interfaces</button>
+                <button class="tab" onclick="switchTab('data')">Historical Data</button>
+                <button class="tab" onclick="switchTab('compare')">Quick Compare</button>
+            </div>
+
+            <!-- Overview Tab -->
+            <div id="overview" class="tab-content active">
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-label">Average Retail Fee</div>
+                        <div class="metric-value">0.16%</div>
+                        <div class="metric-detail">Across all exchanges (spot)</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Lowest Enterprise Fee</div>
+                        <div class="metric-value">0.011%</div>
+                        <div class="metric-detail">Binance VIP 9</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Most Trading Pairs</div>
+                        <div class="metric-value">700+</div>
+                        <div class="metric-detail">Binance</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Best for Options</div>
+                        <div class="metric-value">0.015%</div>
+                        <div class="metric-detail">CoinSwitch &amp; Delta</div>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h2 class="chart-title">Retail Spot Fee Comparison</h2>
+                    </div>
+                    <div class="canvas-wrapper">
+                        <canvas id="overviewChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="recommendations">
+                    <h2>🎯 Key Recommendations</h2>
+                    <div class="recommendation-grid">
+                        <div class="recommendation-item">
+                            <div class="recommendation-title">Best for Retail</div>
+                            <div>Binance (high liquidity) or Bybit (low fees)</div>
+                        </div>
+                        <div class="recommendation-item">
+                            <div class="recommendation-title">Best for Enterprise</div>
+                            <div>Binance VIP 9: 0.011% maker fee</div>
+                        </div>
+                        <div class="recommendation-item">
+                            <div class="recommendation-title">Best for India</div>
+                            <div>CoinDCX or CoinSwitch (INR support)</div>
+                        </div>
+                        <div class="recommendation-item">
+                            <div class="recommendation-title">Best for Options</div>
+                            <div>CoinSwitch or Delta (0.015% fees)</div>
+                        </div>
+                        <div class="recommendation-item">
+                            <div class="recommendation-title">Best for API Trading</div>
+                            <div>CoinDCX (optimized low latency)</div>
+                        </div>
+                        <div class="recommendation-item">
+                            <div class="recommendation-title">Best for Futures</div>
+                            <div>Bybit (0.01% maker) or Binance</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fees Tab -->
+            <div id="fees" class="tab-content">
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h2 class="chart-title">Fee Structure Analysis</h2>
+                        <div class="chart-controls">
+                            <button class="chart-btn active" onclick="updateFeeChart('spot')">Spot Retail</button>
+                            <button class="chart-btn" onclick="updateFeeChart('enterprise')">VIP/Enterprise</button>
+                            <button class="chart-btn" onclick="updateFeeChart('futures')">Futures</button>
+                            <button class="chart-btn" onclick="updateFeeChart('options')">Options</button>
+                        </div>
+                    </div>
+                    <div class="canvas-wrapper">
+                        <canvas id="feeChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h2 class="chart-title">Detailed Fee Comparison Table</h2>
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Exchange</th>
+                                <th>Spot Retail</th>
+                                <th>Spot Enterprise</th>
+                                <th>Futures Maker</th>
+                                <th>Futures Taker</th>
+                                <th>Options</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>CoinDCX</strong></td>
+                                <td>0.10%</td>
+                                <td>Custom</td>
+                                <td>0.02%</td>
+                                <td>0.05%</td>
+                                <td>Not Offered</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Binance</strong></td>
+                                <td>0.10%</td>
+                                <td><span class="badge badge-success">0.011%</span></td>
+                                <td>0.02%</td>
+                                <td>0.05%</td>
+                                <td>0.03%</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Bybit</strong></td>
+                                <td>0.10%</td>
+                                <td>0.045%</td>
+                                <td><span class="badge badge-success">0.01%</span></td>
+                                <td>0.10%</td>
+                                <td>0.03%</td>
+                            </tr>
+                            <tr>
+                                <td><strong>CoinSwitch</strong></td>
+                                <td><span class="badge badge-warning">0.40%</span></td>
+                                <td>0.04%</td>
+                                <td>0.02%</td>
+                                <td>0.05%</td>
+                                <td><span class="badge badge-success">0.015%</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Delta</strong></td>
+                                <td><span class="badge badge-success">0.075%</span></td>
+                                <td>0.075%</td>
+                                <td>0.02%</td>
+                                <td>0.05%</td>
+                                <td><span class="badge badge-success">0.015%</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Trading Pairs Tab -->
+            <div id="pairs" class="tab-content">
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h2 class="chart-title">Number of Trading Pairs</h2>
+                    </div>
+                    <div class="canvas-wrapper">
+                        <canvas id="pairsChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h2 class="chart-title">Tokens &amp; Pairs Breakdown</h2>
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Exchange</th>
+                                <th>Trading Pairs</th>
+                                <th>Tokens Listed</th>
+                                <th>Regions</th>
+                                <th>Unique Features</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>CoinDCX</strong></td>
+                                <td>400+</td>
+                                <td>400</td>
+                                <td>India</td>
+                                <td>INR Support, Low Latency API</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Binance</strong></td>
+                                <td><span class="badge badge-success">700+</span></td>
+                                <td>700</td>
+                                <td>Global, India</td>
+                                <td>Highest Liquidity, BNB Discount</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Bybit</strong></td>
+                                <td>400+</td>
+                                <td>400</td>
+                                <td>Global</td>
+                                <td>Low Perpetual Fees, Demo Trading</td>
+                            </tr>
+                            <tr>
+                                <td><strong>CoinSwitch</strong></td>
+                                <td>250+</td>
+                                <td>250</td>
+                                <td>India</td>
+                                <td>INR Support, SIP Feature</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Delta</strong></td>
+                                <td>100</td>
+                                <td>100</td>
+                                <td>Global</td>
+                                <td>Derivatives Focused, Options Specialist</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Interfaces Tab -->
+            <div id="interfaces" class="tab-content">
+                <div class="chart-container">
+                    <h2 class="chart-title">Trading Interfaces Comparison</h2>
+                    <div class="interfaces-grid">
+                        <div class="exchange-card">
+                            <div class="exchange-header">
+                                <div class="exchange-icon" style="background: var(--color-coindcx);">₹</div>
+                                <div class="exchange-name">CoinDCX</div>
+                            </div>
+                            <ul class="interface-list">
+                                <li class="interface-item">✅ Web Platform</li>
+                                <li class="interface-item">✅ Mobile iOS/Android</li>
+                                <li class="interface-item">✅ REST API</li>
+                                <li class="interface-item">✅ WebSocket</li>
+                            </ul>
+                        </div>
+
+                        <div class="exchange-card">
+                            <div class="exchange-header">
+                                <div class="exchange-icon" style="background: var(--color-binance);">B</div>
+                                <div class="exchange-name">Binance</div>
+                            </div>
+                            <ul class="interface-list">
+                                <li class="interface-item">✅ Web</li>
+                                <li class="interface-item">✅ Mobile</li>
+                                <li class="interface-item">✅ Advanced Trading</li>
+                                <li class="interface-item">✅ API</li>
+                                <li class="interface-item">✅ Testnet</li>
+                                <li class="interface-item">✅ Margin Trading UI</li>
+                            </ul>
+                        </div>
+
+                        <div class="exchange-card">
+                            <div class="exchange-header">
+                                <div class="exchange-icon" style="background: var(--color-bybit);">≡</div>
+                                <div class="exchange-name">Bybit</div>
+                            </div>
+                            <ul class="interface-list">
+                                <li class="interface-item">✅ Web</li>
+                                <li class="interface-item">✅ Mobile</li>
+                                <li class="interface-item">✅ Advanced UI</li>
+                                <li class="interface-item">✅ API</li>
+                                <li class="interface-item">✅ Demo Trading</li>
+                                <li class="interface-item">✅ P2P Interface</li>
+                            </ul>
+                        </div>
+
+                        <div class="exchange-card">
+                            <div class="exchange-header">
+                                <div class="exchange-icon" style="background: var(--color-coinswitch);">CS</div>
+                                <div class="exchange-name">CoinSwitch</div>
+                            </div>
+                            <ul class="interface-list">
+                                <li class="interface-item">✅ Web</li>
+                                <li class="interface-item">✅ Mobile</li>
+                                <li class="interface-item">✅ CoinSwitch Pro</li>
+                                <li class="interface-item">✅ API</li>
+                            </ul>
+                        </div>
+
+                        <div class="exchange-card">
+                            <div class="exchange-header">
+                                <div class="exchange-icon" style="background: var(--color-delta);">Δ</div>
+                                <div class="exchange-name">Delta</div>
+                            </div>
+                            <ul class="interface-list">
+                                <li class="interface-item">✅ Web</li>
+                                <li class="interface-item">✅ Mobile</li>
+                                <li class="interface-item">✅ API</li>
+                                <li class="interface-item">✅ Advanced Charts</li>
+                                <li class="interface-item">✅ Mobile Web</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h2 class="chart-title">User Journey Comparison</h2>
+                    <div class="user-journey">
+                        <h3>Basic Trading Journey</h3>
+                        <div class="journey-steps">
+                            <div class="journey-step">Sign Up / KYC</div>
+                            <div class="journey-step">Fund Account</div>
+                            <div class="journey-step">Place Order</div>
+                            <div class="journey-step">Monitor Position</div>
+                            <div class="journey-step">Withdraw</div>
+                        </div>
+                        <div class="highlight-box">
+                            <strong>Note:</strong> All exchanges follow similar basic user journeys with minor variations in KYC requirements and funding options.
+                        </div>
+                    </div>
+
+                    <div class="user-journey" style="margin-top: 20px;">
+                        <h3>Advanced Trading Journey</h3>
+                        <div class="journey-steps">
+                            <div class="journey-step">API Integration</div>
+                            <div class="journey-step">Algorithmic Setup</div>
+                            <div class="journey-step">Portfolio Management</div>
+                            <div class="journey-step">Advanced Orders</div>
+                            <div class="journey-step">Risk Management</div>
+                        </div>
+                        <div class="highlight-box">
+                            <strong>Best for Advanced:</strong> CoinDCX (low latency), Binance (comprehensive API), Bybit (demo trading)
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Historical Data Tab -->
+            <div id="data" class="tab-content">
+                <div class="chart-container">
+                    <h2 class="chart-title">Historical Data &amp; Latency</h2>
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Exchange</th>
+                                <th>Historical Data</th>
+                                <th>API Latency</th>
+                                <th>Data Retention</th>
+                                <th>Best Use Case</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>CoinDCX</strong></td>
+                                <td>1m-1d candles, Real-time</td>
+                                <td><span class="badge badge-success">Low (Optimized)</span></td>
+                                <td>30-day trade history</td>
+                                <td>Algorithmic Trading</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Binance</strong></td>
+                                <td>1min-1month, Comprehensive</td>
+                                <td><span class="badge badge-info">Standard</span></td>
+                                <td>Full historical</td>
+                                <td>Research &amp; Backtesting</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Bybit</strong></td>
+                                <td>Full OHLCV</td>
+                                <td><span class="badge badge-success">Competitive</span></td>
+                                <td>Complete history</td>
+                                <td>Technical Analysis</td>
+                            </tr>
+                            <tr>
+                                <td><strong>CoinSwitch</strong></td>
+                                <td>Recent Trades, Limited</td>
+                                <td><span class="badge badge-info">Standard</span></td>
+                                <td>Limited</td>
+                                <td>Retail Trading</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Delta</strong></td>
+                                <td>Full Historical (Futures)</td>
+                                <td><span class="badge badge-success">Low (Derivatives)</span></td>
+                                <td>Complete history</td>
+                                <td>Derivatives Trading</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="chart-container">
+                    <h2 class="chart-title">Latency Comparison</h2>
+                    <div class="canvas-wrapper">
+                        <canvas id="latencyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Compare Tab -->
+            <div id="compare" class="tab-content">
+                <div class="comparison-selector">
+                    <h2 class="chart-title">Select Exchanges to Compare</h2>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" value="CoinDCX" onchange="updateComparison()" checked>
+                            <span>CoinDCX</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" value="Binance" onchange="updateComparison()" checked>
+                            <span>Binance</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" value="Bybit" onchange="updateComparison()" checked>
+                            <span>Bybit</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" value="CoinSwitch" onchange="updateComparison()">
+                            <span>CoinSwitch</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" value="Delta" onchange="updateComparison()">
+                            <span>Delta Exchange</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h2 class="chart-title">Side-by-Side Comparison</h2>
+                    <div class="canvas-wrapper">
+                        <canvas id="compareChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h2 class="chart-title">Key Differences</h2>
+                    <div id="comparisonSummary" class="highlight-box">
+                        <p><strong>CoinDCX:</strong> India-focused with INR support, low-latency API for algo traders</p>
+                        <p><strong>Binance:</strong> Highest liquidity and pairs, multiple product ecosystem</p>
+                        <p><strong>Bybit:</strong> Low perpetual fees with demo trading, global reach</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Exchange data
+        const exchanges = [
+            {
+                name: 'CoinDCX',
+                color: '#FF6B35',
+                spotRetail: 0.10,
+                spotEnterprise: null,
+                futuresMaker: 0.02,
+                futuresTaker: 0.05,
+                options: null,
+                pairs: 400,
+                latency: 'Low'
+            },
+            {
+                name: 'Binance',
+                color: '#F3BA2F',
+                spotRetail: 0.10,
+                spotEnterprise: 0.011,
+                futuresMaker: 0.02,
+                futuresTaker: 0.05,
+                options: 0.03,
+                pairs: 700,
+                latency: 'Standard'
+            },
+            {
+                name: 'Bybit',
+                color: '#F7931A',
+                spotRetail: 0.10,
+                spotEnterprise: 0.045,
+                futuresMaker: 0.01,
+                futuresTaker: 0.10,
+                options: 0.03,
+                pairs: 400,
+                latency: 'Competitive'
+            },
+            {
+                name: 'CoinSwitch',
+                color: '#7B3FF2',
+                spotRetail: 0.40,
+                spotEnterprise: 0.04,
+                futuresMaker: 0.02,
+                futuresTaker: 0.05,
+                options: 0.015,
+                pairs: 250,
+                latency: 'Standard'
+            },
+            {
+                name: 'Delta',
+                color: '#6366F1',
+                spotRetail: 0.075,
+                spotEnterprise: 0.075,
+                futuresMaker: 0.02,
+                futuresTaker: 0.05,
+                options: 0.015,
+                pairs: 100,
+                latency: 'Low'
+            }
+        ];
+
+        let charts = {};
+
+        // Theme toggle
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', newTheme);
+        }
+
+        // Tab switching
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        // Initialize overview chart
+        function initOverviewChart() {
+            const ctx = document.getElementById('overviewChart').getContext('2d');
+            charts.overview = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: exchanges.map(e => e.name),
+                    datasets: [{
+                        label: 'Spot Retail Fee (%)',
+                        data: exchanges.map(e => e.spotRetail),
+                        backgroundColor: exchanges.map(e => e.color),
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.parsed.y + '%';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialize fee chart
+        function initFeeChart() {
+            const ctx = document.getElementById('feeChart').getContext('2d');
+            charts.fee = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: exchanges.map(e => e.name),
+                    datasets: [{
+                        label: 'Spot Retail Fee (%)',
+                        data: exchanges.map(e => e.spotRetail),
+                        backgroundColor: exchanges.map(e => e.color),
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const value = context.parsed.y;
+                                    return value === null ? 'Not Offered' : value + '%';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Update fee chart
+        function updateFeeChart(feeType) {
+            document.querySelectorAll('.chart-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            let data, label;
+            switch(feeType) {
+                case 'spot':
+                    data = exchanges.map(e => e.spotRetail);
+                    label = 'Spot Retail Fee (%)';
+                    break;
+                case 'enterprise':
+                    data = exchanges.map(e => e.spotEnterprise || 0);
+                    label = 'VIP/Enterprise Fee (%)';
+                    break;
+                case 'futures':
+                    data = exchanges.map(e => e.futuresMaker);
+                    label = 'Futures Maker Fee (%)';
+                    break;
+                case 'options':
+                    data = exchanges.map(e => e.options || 0);
+                    label = 'Options Fee (%)';
+                    break;
+            }
+
+            charts.fee.data.datasets[0].data = data;
+            charts.fee.data.datasets[0].label = label;
+            charts.fee.update();
+        }
+
+        // Initialize pairs chart
+        function initPairsChart() {
+            const ctx = document.getElementById('pairsChart').getContext('2d');
+            charts.pairs = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: exchanges.map(e => e.name),
+                    datasets: [{
+                        label: 'Number of Trading Pairs',
+                        data: exchanges.map(e => e.pairs),
+                        backgroundColor: exchanges.map(e => e.color),
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialize latency chart
+        function initLatencyChart() {
+            const latencyMap = { 'Low': 3, 'Competitive': 2, 'Standard': 1 };
+            const ctx = document.getElementById('latencyChart').getContext('2d');
+            charts.latency = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: exchanges.map(e => e.name),
+                    datasets: [{
+                        label: 'Performance Score',
+                        data: exchanges.map(e => latencyMap[e.latency]),
+                        backgroundColor: 'rgba(50, 184, 198, 0.2)',
+                        borderColor: 'rgba(50, 184, 198, 1)',
+                        pointBackgroundColor: exchanges.map(e => e.color),
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: exchanges.map(e => e.color)
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 3,
+                            ticks: {
+                                stepSize: 1,
+                                callback: function(value) {
+                                    const labels = ['', 'Standard', 'Competitive', 'Low'];
+                                    return labels[value];
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialize compare chart
+        function initCompareChart() {
+            const ctx = document.getElementById('compareChart').getContext('2d');
+            const selectedExchanges = exchanges.slice(0, 3);
+            
+            charts.compare = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['Spot Fees (inv)', 'Trading Pairs', 'Options (inv)', 'Latency', 'Data Access'],
+                    datasets: selectedExchanges.map(ex => ({
+                        label: ex.name,
+                        data: [
+                            (1 - ex.spotRetail) * 100,
+                            (ex.pairs / 700) * 100,
+                            ex.options ? (1 - ex.options) * 100 : 50,
+                            { 'Low': 100, 'Competitive': 75, 'Standard': 50 }[ex.latency],
+                            { 'Low': 100, 'Competitive': 75, 'Standard': 50 }[ex.latency]
+                        ],
+                        backgroundColor: ex.color + '33',
+                        borderColor: ex.color,
+                        pointBackgroundColor: ex.color
+                    }))
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    }
+                }
+            });
+        }
+
+        // Update comparison
+        function updateComparison() {
+            const checkboxes = document.querySelectorAll('.checkbox-label input:checked');
+            const selectedNames = Array.from(checkboxes).map(cb => cb.value);
+            const selectedExchanges = exchanges.filter(ex => selectedNames.includes(ex.name));
+
+            if (selectedExchanges.length === 0) return;
+
+            charts.compare.data.datasets = selectedExchanges.map(ex => ({
+                label: ex.name,
+                data: [
+                    (1 - ex.spotRetail) * 100,
+                    (ex.pairs / 700) * 100,
+                    ex.options ? (1 - ex.options) * 100 : 50,
+                    { 'Low': 100, 'Competitive': 75, 'Standard': 50 }[ex.latency],
+                    { 'Low': 100, 'Competitive': 75, 'Standard': 50 }[ex.latency]
+                ],
+                backgroundColor: ex.color + '33',
+                borderColor: ex.color,
+                pointBackgroundColor: ex.color
+            }));
+            charts.compare.update();
+
+            // Update summary
+            const summary = document.getElementById('comparisonSummary');
+            const summaries = {
+                'CoinDCX': 'India-focused with INR support, low-latency API for algo traders',
+                'Binance': 'Highest liquidity and pairs, multiple product ecosystem',
+                'Bybit': 'Low perpetual fees with demo trading, global reach',
+                'CoinSwitch': 'Cheapest spot fees for high volumes in India, Options specialist',
+                'Delta': 'Derivatives specialist with institutional-grade tools'
+            };
+            
+            summary.innerHTML = selectedExchanges.map(ex => 
+                `<p><strong>${ex.name}:</strong> ${summaries[ex.name]}</p>`
+            ).join('');
+        }
+
+        // Initialize all charts on load
+        window.addEventListener('load', () => {
+            initOverviewChart();
+            initFeeChart();
+            initPairsChart();
+            initLatencyChart();
+            initCompareChart();
+        });
+    </script>
+</body>
+</html>
